@@ -824,6 +824,17 @@ pub const CLASSES: ClassExports = objc_classes! {
 
 };
 
+/// Call `layoutSubviews` on a view, whether or not it needs it.
+///
+/// The view then no longer counts as needing layout. Otherwise it would be laid
+/// out again once compositing starts, which for a full-screen OpenGL ES game can
+/// be much later. Some games set themselves up in `layoutSubviews`, so an extra
+/// call restarts them (e.g. Hook Champ, when it shows a text field).
+pub fn lay_out_now(env: &mut Environment, view: id) {
+    env.objc.borrow_mut::<UIViewHostObject>(view).needs_layout = false;
+    () = msg![env; view layoutSubviews];
+}
+
 /// Call `layoutSubviews` on the views in a tree that need it, parents first,
 /// as iOS does before drawing.
 pub fn layout_if_needed(env: &mut Environment, view: id) {
@@ -833,8 +844,8 @@ pub fn layout_if_needed(env: &mut Environment, view: id) {
 /// Returns whether any view was laid out (which may have freed views).
 fn lay_out_tree(env: &mut Environment, view: id) -> bool {
     let mut laid_out = false;
-    if std::mem::take(&mut env.objc.borrow_mut::<UIViewHostObject>(view).needs_layout) {
-        () = msg![env; view layoutSubviews];
+    if env.objc.borrow::<UIViewHostObject>(view).needs_layout {
+        lay_out_now(env, view);
         laid_out = true;
     }
     let subviews = env.objc.borrow::<UIViewHostObject>(view).subviews.clone();

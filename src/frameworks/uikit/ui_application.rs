@@ -6,6 +6,7 @@
 //! `UIApplication` and `UIApplicationMain`.
 
 use super::ui_device::*;
+use super::ui_view;
 use crate::dyld::{export_c_func, ConstantExports, FunctionExports, HostConstant};
 use crate::frameworks::core_graphics::{CGPoint, CGRect, CGSize};
 use crate::frameworks::foundation::ns_string::{from_rust_string, get_static_str};
@@ -336,7 +337,7 @@ pub(super) fn UIApplicationMain(
         if !env.framework_state.uikit.ui_view.views.contains(&view) {
             continue;
         }
-        () = msg![env; view layoutSubviews];
+        ui_view::lay_out_now(env, view);
     }
 
     // Send applicationDidBecomeActive now that the application is ready to
