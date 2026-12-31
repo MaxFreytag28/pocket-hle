@@ -232,6 +232,31 @@ fn generate_binary_load_order(graph: &[BinaryDependencyNode]) -> Result<Vec<usiz
     Ok(sorted_indices)
 }
 
+/// Pause the host thread.
+#[cfg(not(target_os = "emscripten"))]
+fn sleep_host_thread(duration: Duration) {
+    std::thread::sleep(duration);
+}
+
+/// Pause the host thread.
+///
+/// Emscripten's version of [std::thread::sleep] spins until the time has
+/// passed, which keeps a CPU core fully busy (making phones hot). This returns
+/// to the browser instead. It only takes whole milliseconds, and is allowed to
+/// wake up early, because the caller checks the time again.
+#[cfg(target_os = "emscripten")]
+fn sleep_host_thread(duration: Duration) {
+    extern "C" {
+        fn emscripten_sleep(ms: std::ffi::c_uint);
+    }
+    let ms = duration.as_millis();
+    if ms == 0 {
+        std::thread::sleep(duration);
+    } else {
+        unsafe { emscripten_sleep(ms.try_into().unwrap_or(std::ffi::c_uint::MAX)) };
+    }
+}
+
 impl Environment {
     /// Loads the binary and sets up the emulator.
     ///
@@ -1257,7 +1282,7 @@ impl Environment {
                 } else if let Some(next_awakening) = next_awakening {
                     let duration = next_awakening.duration_since(Instant::now());
                     log_dbg!("All threads blocked/asleep, sleeping for {:?}.", duration);
-                    std::thread::sleep(duration);
+                    sleep_host_thread(duration);
                     // Try again, there should be some thread awake now (or
                     // there will be soon, since timing is approximate).
                     continue;

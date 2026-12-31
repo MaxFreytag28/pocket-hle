@@ -640,11 +640,11 @@ for (const type of ['keydown', 'keypress', 'keyup']) {
 // graphics chip, so only texture uploads (rare) are checked one by one;
 // otherwise the check happens once per line.
 const heartbeat = { draws: 0, taps: 0, frames: 0, checking: false, errors: new Map(), context: null };
-const GL_ALWAYS_CHECKED = new Set(['texImage2D', 'texSubImage2D', 'compressedTexImage2D', 'renderbufferStorage', 'framebufferRenderbuffer', 'framebufferTexture2D']);
+const GL_ALWAYS_CHECKED = new Set(['texImage2D', 'texSubImage2D', 'compressedTexImage2D', 'renderbufferStorage', 'framebufferTexture2D']);
 for (const Context of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) {
   if (!Context) continue;
   const names = ['drawArrays', 'drawElements', 'bufferData', 'vertexAttribPointer', 'useProgram',
-    'bindFramebuffer', 'bindTexture', 'texParameteri', 'copyTexImage2D', 'readPixels', ...GL_ALWAYS_CHECKED];
+    'bindFramebuffer', 'bindTexture', 'texParameteri', 'copyTexImage2D', 'readPixels', 'framebufferRenderbuffer', ...GL_ALWAYS_CHECKED];
   for (const name of names) {
     const original = Context.prototype[name];
     if (!original) continue;

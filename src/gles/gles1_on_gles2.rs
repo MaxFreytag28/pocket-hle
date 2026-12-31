@@ -1127,6 +1127,9 @@ impl GLES for GLES1OnGLES2 {
         let value: GLint = match pname {
             gles11::MATRIX_MODE => self.matrix_mode as GLint,
             gles11::CLIENT_ACTIVE_TEXTURE => (gles11::TEXTURE0 as usize + client_active_texture) as GLint,
+            // Asked for on every gl*Pointer() call, and slow to ask WebGL for.
+            gles11::ARRAY_BUFFER_BINDING => self.array_buffer as GLint,
+            gles11::ELEMENT_ARRAY_BUFFER_BINDING => self.element_array_buffer as GLint,
             gles11::MAX_TEXTURE_UNITS => TEXTURE_UNITS as GLint,
             gles11::MAX_MODELVIEW_STACK_DEPTH => 32,
             gles11::MAX_PROJECTION_STACK_DEPTH | gles11::MAX_TEXTURE_STACK_DEPTH => 4,
